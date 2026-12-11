@@ -188,13 +188,14 @@ async fn lookup_and_confirm(ip: IpAddr) -> Result<String, LookupError> {
 
     // The forward lookup has to answer with the same address.
     let host = hostname.clone();
-    let addresses = tokio::task::spawn_blocking(move || dns_lookup::lookup_host(&host))
+    let mut list = tokio::task::spawn_blocking(move || dns_lookup::lookup_host(&host))
         .await
+        .map_err(|_| LookupError::Transient)?
         .map_err(|_| LookupError::Transient)?;
 
-    match addresses {
-        Ok(list) if list.contains(&ip) => Ok(hostname),
-        Ok(_) => Err(LookupError::NotFound),
-        Err(_) => Err(LookupError::Transient),
+    if list.any(|address| address == ip) {
+        Ok(hostname)
+    } else {
+        Err(LookupError::NotFound)
     }
 }
