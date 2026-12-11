@@ -8,7 +8,7 @@ use std::net::IpAddr;
 use std::sync::Arc;
 
 use dns::DNS_CRAWLERS;
-use knownbots::{Validator, ValidatorOptions, VerifyStatus};
+use knownbots::{BotCategory, Validator, ValidatorOptions, VerifyStatus};
 
 /// A validator with an empty cache.
 fn validator() -> (tempfile::TempDir, Arc<Validator>) {
@@ -72,6 +72,11 @@ const KIMI_USER_UA: &str = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); 
 /// The User-Agent Tencent publishes for the crawler that trains the models of
 /// Hy.
 const HYSPIDER_UA: &str = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; HySpider/1.0; +https://hy.tencent.com/polices/hy-crawlers";
+
+/// The User-Agent Parallel publishes for the crawler that builds and maintains
+/// its search index.
+const SHAPBOT_UA: &str =
+    "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0";
 
 #[test]
 fn a_claim_that_names_a_known_crawler_verifies_with_its_address() {
@@ -868,4 +873,55 @@ fn every_crawler_of_moonshot_is_verified_against_its_own_document() {
     assert!(user.is_verified());
     assert_eq!(user.name, "kimi-user");
     assert_eq!(user.vendor, "Moonshot");
+}
+
+/// The crawler of Parallel is verified by the address space the vendor
+/// publishes.
+///
+/// The vendor publishes the addresses of the crawler in a document of its own
+/// and keeps no reverse name for them, so a request is verified against the
+/// address space of the crawler its marker names.
+#[test]
+fn the_crawler_of_parallel_is_verified_by_the_address_space_it_publishes() {
+    let (_directory, validator) = validator();
+    validator
+        .seed_prefix("shapbot", "23.251.146.115/32")
+        .unwrap();
+
+    let result = validator.verify(SHAPBOT_UA, ip("23.251.146.115"));
+    assert!(result.is_verified());
+    assert_eq!(result.name, "shapbot");
+    assert_eq!(result.vendor, "Parallel");
+    assert_eq!(result.category, Some(BotCategory::SearchEngine));
+}
+
+/// An address outside the published address space is not a crawler of Parallel,
+/// even when the request names one.
+#[test]
+fn a_shapbot_claim_from_an_unknown_address_fails_closed() {
+    let (_directory, validator) = validator();
+    validator
+        .seed_prefix("shapbot", "23.251.146.115/32")
+        .unwrap();
+
+    let result = validator.verify(SHAPBOT_UA, ip("203.0.113.7"));
+    assert_eq!(result.status, VerifyStatus::Failed);
+    assert!(!result.is_verified());
+}
+
+/// The vendor publishes its marker in a fixed casing, so a forgery that only
+/// changes the case names no crawler of the registry.
+#[test]
+fn the_marker_of_the_crawler_of_parallel_is_case_sensitive() {
+    let (_directory, validator) = validator();
+    validator
+        .seed_prefix("shapbot", "23.251.146.115/32")
+        .unwrap();
+
+    let result = validator.verify(
+        "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; shapbot/0.1.0",
+        ip("23.251.146.115"),
+    );
+    assert_eq!(result.status, VerifyStatus::Unknown);
+    assert_eq!(result.name, "");
 }

@@ -306,6 +306,10 @@ seznambot:
   url: "https://o-seznam.cz/napoveda/vyhledavani/en/seznambot-crawler/"
   ua:
     - "Mozilla/5.0 (compatible; SeznamBot/4.0; +https://o-seznam.cz/napoveda/vyhledavani/en/seznambot-crawler/)"
+shapbot:
+  url: "https://parallel.ai/parallel-web-systems-bots"
+  ua:
+    - "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ShapBot/0.1.0"
 siteauditbot:
   url: "https://www.semrush.com/bot.html"
   ua:

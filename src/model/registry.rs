@@ -246,6 +246,7 @@ pub const EMBEDDED_CONFIGS: &[(&str, &str)] = &[
         "seznambot.yaml",
         include_str!("../../conf.d/seznambot.yaml"),
     ),
+    ("shapbot.yaml", include_str!("../../conf.d/shapbot.yaml")),
     (
         "siteauditbot.yaml",
         include_str!("../../conf.d/siteauditbot.yaml"),
@@ -497,6 +498,7 @@ pub fn vendor_for(bot_name: &str) -> &'static str {
         "sitebulb" => "Sitebulb",
         "kimbot" | "kimi-searchbot" | "kimi-user" => "Moonshot",
         "hyspider" => "Tencent",
+        "shapbot" => "Parallel",
         _ => "Unknown",
     }
 }
