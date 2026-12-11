@@ -343,6 +343,7 @@ is compiled into the crate.
 | semrushbot-swa | Semrush | SEO | SemrushBot-SWA | dns |
 | seokicks | SEOkicks | SEO | SEOkicks | dns |
 | seznambot | Seznam | SearchEngine | SeznamBot | dns |
+| shapbot | Parallel | SearchEngine | ShapBot | list |
 | siteauditbot | Semrush | SEO | SiteAuditBot | dns |
 | sitebulb | Sitebulb | SEO | Sitebulb | dns |
 | slackbot | Slack | SocialMedia | Slackbot | dns |

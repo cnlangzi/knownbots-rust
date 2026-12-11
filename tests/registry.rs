@@ -94,7 +94,7 @@ fn numbers(text: &str) -> Vec<usize> {
 #[test]
 fn the_embedded_definitions_load() {
     let bots = load_bots(None).expect("the embedded definitions must load");
-    assert_eq!(bots.len(), 79, "loaded {} bots", bots.len());
+    assert_eq!(bots.len(), 80, "loaded {} bots", bots.len());
     assert!(bots.iter().any(|bot| bot.name == "googlebot"));
     assert!(bots.iter().any(|bot| bot.name == "claudebot"));
     assert!(bots.iter().any(|bot| bot.name == "mediapartners-google"));
@@ -301,6 +301,7 @@ fn the_vendor_of_a_bot_is_guessed_from_its_name() {
     assert_eq!(vendor_for("kimi-searchbot"), "Moonshot");
     assert_eq!(vendor_for("kimi-user"), "Moonshot");
     assert_eq!(vendor_for("hyspider"), "Tencent");
+    assert_eq!(vendor_for("shapbot"), "Parallel");
     assert_eq!(vendor_for("a-bot-that-does-not-exist"), "Unknown");
 }
 
@@ -657,6 +658,46 @@ fn the_definitions_of_the_crawlers_of_moonshot_and_of_tencent_hold_their_fields(
     assert_eq!(hy.sample, None);
 }
 
+/// The definition of the crawler of Parallel holds the fields the vendor
+/// publishes.
+///
+/// A crawler the registry does not name is a crawler no host can recognise, and
+/// a crawler that is verified by a source the vendor does not publish is
+/// verified by a rule broader than the vendor's. The vendor publishes the
+/// address space of the crawler and keeps no reverse name for it, so the
+/// definition names the document alone.
+#[test]
+fn the_definition_of_the_crawler_of_parallel_holds_the_fields_the_vendor_publishes() {
+    let bots = load_bots(None).expect("the embedded definitions must load");
+
+    let crawler = bots
+        .iter()
+        .find(|bot| bot.name == "shapbot")
+        .expect("shapbot in the registry");
+    assert_eq!(crawler.kind, BotKind::SearchEngine);
+    assert_eq!(crawler.category, BotCategory::SearchEngine);
+    assert_eq!(crawler.vendor, "Parallel");
+    assert_eq!(crawler.ua, "ShapBot");
+    assert_eq!(crawler.parser, "google");
+    assert_eq!(
+        crawler.urls,
+        ["https://docs.parallel.ai/resources/shapbot.json"]
+    );
+    assert!(
+        !crawler.rdns,
+        "the crawler is verified by its published list"
+    );
+    assert!(
+        crawler.domains.is_empty(),
+        "the crawler has no reverse DNS source"
+    );
+    assert!(
+        crawler.custom.is_empty(),
+        "the crawler states no prefix of its own"
+    );
+    assert_eq!(crawler.sample, None);
+}
+
 /// The definition of the crawler of You.com holds the fields the vendor
 /// publishes.
 ///
@@ -860,7 +901,7 @@ fn the_census_of_the_registry_by_category_is_fixed() {
     }
 
     let count = |category: BotCategory| census.get(&category).map_or(0, Vec::len);
-    assert_eq!(count(BotCategory::SearchEngine), 27);
+    assert_eq!(count(BotCategory::SearchEngine), 28);
     assert_eq!(count(BotCategory::AiBot), 29);
     assert_eq!(count(BotCategory::Social), 11);
     assert_eq!(count(BotCategory::Monitoring), 8);
