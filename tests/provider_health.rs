@@ -539,7 +539,7 @@ fn reverse_name(address: IpAddr) -> Result<String, String> {
 /// Whether a hostname resolves to an address.
 fn confirms(host: &str, address: IpAddr) -> Result<bool, String> {
     dns_lookup::lookup_host(host)
-        .map(|hosts| hosts.contains(&address))
+        .map(|mut hosts| hosts.any(|found| found == address))
         .map_err(|error| error.to_string())
 }
 
@@ -568,6 +568,6 @@ async fn check_domains(domains: &[String]) -> Option<String> {
 /// Whether a domain holds an address.
 fn resolves(domain: &str) -> bool {
     dns_lookup::lookup_host(domain)
-        .map(|hosts| !hosts.is_empty())
+        .map(|mut hosts| hosts.next().is_some())
         .unwrap_or(false)
 }

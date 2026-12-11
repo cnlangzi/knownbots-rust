@@ -192,9 +192,13 @@ async fn lookup_and_confirm(ip: IpAddr) -> Result<String, LookupError> {
         .await
         .map_err(|_| LookupError::Transient)?;
 
-    match addresses {
-        Ok(list) if list.contains(&ip) => Ok(hostname),
-        Ok(_) => Err(LookupError::NotFound),
-        Err(_) => Err(LookupError::Transient),
+    let Ok(mut list) = addresses else {
+        return Err(LookupError::Transient);
+    };
+
+    if list.any(|address| address == ip) {
+        Ok(hostname)
+    } else {
+        Err(LookupError::NotFound)
     }
 }
